@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Solicitud - {{ encuesta.titulo }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .form-section {
+            border: 1px solid #dee2e6;
+            border-radius: .5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm rounded-3">
+                    <div class="card-header bg-primary text-white text-center rounded-top-3">
+                        <h4 class="mb-0">Nueva Solicitud: {{ encuesta.titulo }}</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <!-- Sección de campos fijos de la Solicitud -->
+                            <div class="form-section">
+                                <h5 class="card-title text-center text-primary mb-4">Datos del incidente</h5>
+                                <div class="mb-3">
+                                    <label for="{{ form.descripcion_incidente.id_for_label }}" class="form-label">Descripción del incidente</label>
+                                    {{ form.descripcion_incidente }}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="{{ form.ubicacion.id_for_label }}" class="form-label">Ubicación</label>
+                                    {{ form.ubicacion }}
+                                </div>
+                                <h5 class="card-title text-center text-primary mt-5 mb-4">Datos del vecino</h5>
+                                <div class="mb-3">
+                                    <label for="{{ form.nombre_vecino.id_for_label }}" class="form-label">Nombre del vecino</label>
+                                    {{ form.nombre_vecino }}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="{{ form.celular_vecino.id_for_label }}" class="form-label">Celular del vecino</label>
+                                    {{ form.celular_vecino }}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="{{ form.email_vecino.id_for_label }}" class="form-label">Email del vecino</label>
+                                    {{ form.email_vecino }}
+                                </div>
+                            </div>
+
+                            <!-- Sección de campos dinámicos de la encuesta -->
+                            {% if encuesta.campos %}
+                                <div class="form-section">
+                                    <h5 class="card-title text-center text-primary mb-4">Preguntas de la encuesta</h5>
+                                    {% for campo in encuesta.campos %}
+                                        <div class="mb-3">
+                                            <label class="form-label">
+                                                {{ campo.label }}
+                                            </label>
+                                            {% if campo.type == "text" %}
+                                                <input type="text" name="campo_dinamico_{{ forloop.counter }}" class="form-control" placeholder="{{ campo.placeholder }}">
+                                            {% elif campo.type == "textarea" %}
+                                                <textarea name="campo_dinamico_{{ forloop.counter }}" class="form-control" rows="3" placeholder="{{ campo.placeholder }}"></textarea>
+                                            {% elif campo.type == "number" %}
+                                                <input type="number" name="campo_dinamico_{{ forloop.counter }}" class="form-control" placeholder="{{ campo.placeholder }}">
+                                            {% elif campo.type == "select" %}
+                                                <select name="campo_dinamico_{{ forloop.counter }}" class="form-select">
+                                                    {% for opcion in campo.options %}
+                                                        <option value="{{ opcion }}">{{ opcion }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            {% elif campo.type == "radio" %}
+                                                {% for opcion in campo.options %}
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio" name="campo_dinamico_{{ forloop.counter }}" id="campo_{{ forloop.counter }}_{{ forloop.counter0 }}" value="{{ opcion }}">
+                                                        <label class="form-check-label" for="campo_{{ forloop.counter }}_{{ forloop.counter0 }}">
+                                                            {{ opcion }}
+                                                        </label>
+                                                    </div>
+                                                {% endfor %}
+                                            {% elif campo.type == "checkbox" %}
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="campo_dinamico_{{ forloop.counter }}" value="si" id="campo_{{ forloop.counter }}">
+                                                    <label class="form-check-label" for="campo_{{ forloop.counter }}">
+                                                        {{ campo.label }}
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                            <!-- Campo oculto para enviar el nombre del campo a la vista -->
+                                            <input type="hidden" name="label_campo_dinamico_{{ forloop.counter }}" value="{{ campo.label }}">
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg rounded-pill">Registrar Solicitud</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
